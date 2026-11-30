@@ -36,6 +36,8 @@ $("#btn").linkbutton("disable");
 # 更新日志 #
 
 ## 2026-11-30
+- :bug: 修复 `lookup` 组件同时配置工具栏（toolbar/btoolbar）与 `selectRowRender` 时列表出现纵向滚动条的问题 [7682279]
+- - 原因：`selectRowRender` 启用后面板高度由 `getFixContHeight` 手工预算（header、横向滚动条、翻页条），未预留工具栏高度，而 datagrid resize 时 body 高度会减去工具栏高度，导致 body 可用高度比行总高度少约一个工具栏高度。现已在高度预算中补上可见 `.datagrid-toolbar`/`.datagrid-btoolbar` 的高度
 - :sparkles: 纯净（pure）风格系统状态插画补齐中/英/法/葡四语 png 版（e403/e404/e500/nodata_msg/timeout_relogon/welcome 各 4 张，共 24 张），6 类插画引用由 gif 切换为 png；法文/葡语由回落英文改为自有插画，nodata/nodata_region/nodata_region_grid 沿用原图（fr/pt 的 nodata_region_grid.svg 保持自有）[7107174]
 
 ## 2026-11-28

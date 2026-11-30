@@ -257,6 +257,11 @@
                 if (myPager.length>0) {
                     paddingPanelHeight += myPager._outerHeight();
                 }
+                // 补上 toolbar/btoolbar 的高度预算（datagrid resize 时 body 高度会减去工具栏高度，
+                // 此处不预留会导致 grid body 出现纵向滚动条）[7682279]
+                grd.datagrid('getPanel').find('.datagrid-toolbar, .datagrid-btoolbar').each(function () {
+                    if ($(this).is(':visible')) paddingPanelHeight += $(this)._outerHeight();
+                });
                 if (panelHeight > (rowTotalHeight +paddingPanelHeight)) { panelHeight = rowTotalHeight + paddingPanelHeight }
             }
             if (panelHeight > opts.panelMaxHeight) { panelHeight = opts.panelMaxHeight; }
