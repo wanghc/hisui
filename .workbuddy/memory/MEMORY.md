@@ -23,7 +23,9 @@
   当普通模块注入执行，Node≥12 无此内部绑定即崩）。npm 安装须带 `--legacy-peer-deps`
   （老树 stylelint 13 vs config-standard 36 有历史 peer 冲突）。
   已逐字节回归：`min-css-pure` / `min-css`（全主题）/ `min-js` / `zh_CN` / `zh_TC` / `bod`
-  在 Node 22 与 Node 20.20.2 下产物均与原 Node 11 产物一致。**不再需要 Node 11 / NODE_OPTIONS 那套**。
+  在 WorkBuddy shell 的 Node 22.22.2 与项目目标 Node 20.20.2 下产物均与原 Node 11 产物一致。**不再需要 Node 11 / NODE_OPTIONS 那套**。
+  ⚠️ 版本归属：**用户终端是 nvm 管理的 20.20.2**（`C:\Program Files\nodejs\node.exe` 也是 20.20.2）；
+  22.22.2 只是 WorkBuddy 自带并注入 Agent shell PATH 的 node（`/c/Users/wangh/.workbuddy/binaries/node/versions/22.22.2-6/node`），**不是系统全局版本**，别再混淆。
   `.nvmrc` 用户已改为 20.20.2。运行时仅剩 DeprecationWarning（fs.Stats / util.isRegExp），无害。
 - 兼容性复刻脚本 `.workbuddy/tmp/7613859/build-pure-css.js` 已完成历史使命（验证时可复用其比对思路）；
   其复刻要点仍是排查 CSS 产物差异的知识：① gulp.src 对重复路径**去重**（lessArr 中 calendar/datebox 等重复）

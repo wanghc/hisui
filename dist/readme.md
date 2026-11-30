@@ -35,6 +35,9 @@ $("#btn").linkbutton("disable");
 
 # 更新日志 #
 
+## 2026-11-30
+- :sparkles: 纯净（pure）风格系统状态插画补齐中/英/法/葡四语 png 版（e403/e404/e500/nodata_msg/timeout_relogon/welcome 各 4 张，共 24 张），6 类插画引用由 gif 切换为 png；法文/葡语由回落英文改为自有插画，nodata/nodata_region/nodata_region_grid 沿用原图（fr/pt 的 nodata_region_grid.svg 保持自有）[7107174]
+
 ## 2026-11-28
 - :lipstick: 纯净风格南北面板标题折叠状态下直角改为圆角 [7613859]
 
