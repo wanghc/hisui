@@ -47,6 +47,12 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
         .bgsize130{
             background-size: 110px;
         }
+        .lang-btn{
+            font-weight: 500;
+        }
+        .lang-active{
+            font-weight: 600;
+        }
     </style>
     <h3>一、患者头像类插画</h3>
     <div class="demo-exp-code entry-content">
