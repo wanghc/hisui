@@ -38,6 +38,8 @@ $("#btn").linkbutton("disable");
 ## 2026-12-01
 - :sparkles: `datagrid`配置`nowrap:false`（行高自动适应）时组件自动为表格body添加 `datagrid-body-padding7`样式 [7393232]
 - - `autoRowPadding:false` 可关闭此默认,仅 pure/iHOS 主题提供
+- `datagrid`列头上增加图标时位置显示处理 [7665914]
+- - 住院医生-检验检查申请-选择“冰冻检查申请单”后，右侧标本信息处的+显示不全
 
 ## 2026-11-30
 - :bug: 修复 `lookup` 组件同时配置工具栏（toolbar/btoolbar）与 `selectRowRender` 时列表出现纵向滚动条的问题 [7682279]
