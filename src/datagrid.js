@@ -336,6 +336,14 @@
         }));
         _547.rowIdPrefix = "datagrid-row-r" + (++_501);
         _547.cellClassPrefix = "datagrid-cell-c" + _501;
+        /* [7393232] 需求:表格在使用自动换行属性时自动添加行高样式
+         * nowrap:false(行高自动适应)时,自动为面板body添加 datagrid-body-padding7 类,
+         * 等价于业务页面手写 bodyCls:'datagrid-body-padding7',不用每个页面都写;
+         * 该类的上下7px内边距样式仅 pure/vben 主题提供,其它主题加类无视觉影响;
+         * 不想加时可显式传 autoRowPadding:false 关闭 */
+        if (opts.nowrap == false && opts.autoRowPadding != false) {
+            _548.addClass("datagrid-body-padding7");
+        }
         _54b(dc.header1, opts.frozenColumns, true);
         _54b(dc.header2, opts.columns, false);
         _54c();
@@ -3648,6 +3656,7 @@
         shiftCheck:false,
         fontSize:"",/*表格内容字体大小 fontSize:9 20200824*/
         lineHeight:"",/*列的行高 20201126*/
+        autoRowPadding:true, /* [7393232] nowrap:false(行高自动适应)时自动为表格body添加上下7px内边距,设为false可关闭 */
         titleNoWrap:true, /*表头不折行 20200824*/
         className:"",
         queryName:"",

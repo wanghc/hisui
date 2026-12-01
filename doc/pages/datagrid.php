@@ -429,7 +429,7 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 		</script>
 	</div>
 	<h3>七、行高适应示例(nowrap为false实现, false时性能下降)</h3>
-	配置<code>bodyCls:'datagrid-body-padding7'</code>可以为行上添加内边距
+	nowrap为false时组件会<code>自动为行上添加上下7px内边距</code>，无需再配置<code>bodyCls:'datagrid-body-padding7'</code>；不想加内边距时可配置<code>autoRowPadding:false</code>关闭
 	<div class="demo-exp-code entry-content"> 
 		<table id="mytable7"></table>
 		<script type="text/javascript" class="use-prettyprint hide lang-js">
@@ -438,7 +438,6 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 					autoSizeColumn:false,
 					fitColumns:true,idField:'id',
 					headerCls:'panel-header-gray',
-					bodyCls:'datagrid-body-padding7',
 					rownumbers:true,width:650,height:400,
 					title:'属性列表',
 					toolbar:[],
@@ -473,7 +472,6 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 					autoSizeColumn:false,
 					fitColumns:true,idField:'id',
 					headerCls:'panel-header-gray',
-					bodyCls:'datagrid-body-padding7',
 					rownumbers:true,width:650,height:300,
 					title:'属性列表',titleNoWrap:false,/*表头自动折行*/
 					striped:true,iconCls:'icon-panel-brand',
@@ -507,7 +505,7 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 					$HUI.datagrid('#mytable10',{
 						autoSizeColumn:false,
 						fitColumns:true,idField:'id',
-						bodyCls:'table-splitline-btm-hidden datagrid-body-padding7',
+						bodyCls:'table-splitline-btm-hidden',
 						headerCls:'datagrid-header-blue',
 						rownumbers:true,width:650,height:300,
 						title:'属性列表',titleNoWrap:false,/*表头自动折行*/
@@ -767,6 +765,12 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 			<td>设计表格内容字体行高</td>
 			<td>""</td>
 			<td>默认为空。如lineHeight:10则表格内容行高为10px<code>(20201126)</code></td>
+		</tr>
+		<tr>
+			<td>autoRowPadding</td>
+			<td>nowrap为false时是否自动添加行高内边距样式</td>
+			<td>true</td>
+			<td>nowrap:false(行高自动适应)时组件自动为表格body加<code>datagrid-body-padding7</code>类，单元格上下7px内边距（仅 pure/vben 主题提供该样式）；设为false可关闭<code>(20261201)</code></td>
 		</tr>
 		<tr>
 			<td>titleNoWrap</td>

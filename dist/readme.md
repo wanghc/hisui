@@ -35,6 +35,10 @@ $("#btn").linkbutton("disable");
 
 # 更新日志 #
 
+## 2026-12-01
+- :sparkles: `datagrid`配置`nowrap:false`（行高自动适应）时组件自动为表格body添加 `datagrid-body-padding7`样式 [7393232]
+- - `autoRowPadding:false` 可关闭此默认,仅 pure/iHOS 主题提供
+
 ## 2026-11-30
 - :bug: 修复 `lookup` 组件同时配置工具栏（toolbar/btoolbar）与 `selectRowRender` 时列表出现纵向滚动条的问题 [7682279]
 - - 原因：`selectRowRender` 启用后面板高度由 `getFixContHeight` 手工预算（header、横向滚动条、翻页条），未预留工具栏高度，而 datagrid resize 时 body 高度会减去工具栏高度，导致 body 可用高度比行总高度少约一个工具栏高度。现已在高度预算中补上可见 `.datagrid-toolbar`/`.datagrid-btoolbar` 的高度
