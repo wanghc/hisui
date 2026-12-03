@@ -68,15 +68,28 @@
                 break;
         }
         var extraLeft = 0;
-        if (left < 0) { extraLeft = left; left = 0; }
+        // 与屏幕左边界留10px间距 [7659610]
+        if (left < 10) { extraLeft = left - 10; left = 10; }
+        // 与屏幕右边界留10px间距 [7659610]
+        var vw = document.documentElement["clientWidth"];
+        var tw = tip._outerWidth();
+        if (!tw && opts.tipWidth) { tw = parseInt(opts.tipWidth); } // tip隐藏时测不到宽度,取tipWidth
+        if (tw && (left + tw) > (vw - 10)) { // 超出右边界,整体左移
+            extraLeft = (left + tw) - (vw - 10);
+            left = left - extraLeft;
+        }
         if (!$(_1cb).is(":visible")) {
             left = -100000;
             top = -100000;
         }
         tip.css({ left: left, top: top, zIndex: (opts.zIndex != undefined ? opts.zIndex : ($.fn.window ? $.fn.window.defaults.zIndex++ : "")) });        
-        /*处理提示层超出界面问题 2023-08-25*/
-        if (extraLeft < 0) { // 整体向右移动
-            tip.children('div.tooltip-arrow').eq(0).css({ marginLeft:extraLeft-6});            
+        /*处理提示层超出界面问题 2023-08-25, 左右边界留10px间距 [7659610]*/
+        if (extraLeft != 0) { // 整体平移后,箭头同步偏移,保证仍指向原单元格
+            tip.children('div.tooltip-arrow-outer').eq(0).css({ marginLeft: extraLeft-6});            
+            tip.children('div.tooltip-arrow').eq(0).css({ marginLeft: extraLeft-6});            
+        } else {
+            tip.children('div.tooltip-arrow-outer').eq(0).css({ marginLeft: ""});
+            tip.children('div.tooltip-arrow').eq(0).css({ marginLeft: ""});
         }
         opts.onPosition.call(_1cb, left, top);
     };
