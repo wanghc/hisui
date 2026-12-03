@@ -68,6 +68,375 @@
 
         return {panel:p,subpanel:sp};
     };
+
+    /* menutree-tree-wrap 自定义滚动条：useCustomScrollbar=true 且 Chrome 内核时启用 */
+    var activeTreeScrollbar = null;
+    var treeScrollbarDocumentReady = false;
+    var treeScrollbarMask = null;
+    var nodeOverflowResizeReady = false;
+    var treeScrollbarSize = 16;
+    var treeScrollbarBtnSizeV = 12;
+    var treeScrollbarBtnSizeH = 16;
+    var treeScrollbarStep = 40;
+
+    function isChromeKernel() {
+        var ua = navigator.userAgent || '';
+        return ua.indexOf('Chrome/') > -1;
+    }
+
+    function stopTreeScrollbarDrag() {
+        if (activeTreeScrollbar) {
+            activeTreeScrollbar.dragging = false;
+            activeTreeScrollbar.thumbV.css({ left: '', width: '', borderRadius: '' });
+            activeTreeScrollbar.thumbH.css({ top: '', height: '', borderRadius: '' });
+        }
+        activeTreeScrollbar = null;
+        if (treeScrollbarMask) treeScrollbarMask.hide();
+    }
+
+    function bindTreeScrollbarDocumentEvents() {
+        if (treeScrollbarDocumentReady) return;
+        treeScrollbarDocumentReady = true;
+        treeScrollbarMask = $('<div class="menutree-scrollbar-mask"></div>').appendTo('body').hide();
+        $(document).on('mousemove.menutreeScrollbar', function (e) {
+            var state = activeTreeScrollbar;
+            if (!state || !state.dragging) return;
+            var el = state.el;
+            if (state.dragAxis == 'h') {
+                var maxLeft = state.maxLeft;
+                if (maxLeft <= 0) return;
+                var left = state.startLeft - treeScrollbarBtnSizeH + (e.pageX - state.startX);
+                if (left < 0) left = 0;
+                if (left > maxLeft) left = maxLeft;
+                el.scrollLeft = left / maxLeft * (el.scrollWidth - el.clientWidth);
+            } else {
+                var maxTop = state.maxTop;
+                if (maxTop <= 0) return;
+                var top = state.startTop - treeScrollbarBtnSizeV + (e.pageY - state.startY);
+                if (top < 0) top = 0;
+                if (top > maxTop) top = maxTop;
+                el.scrollTop = top / maxTop * (el.scrollHeight - el.clientHeight);
+            }
+        }).on('mouseup.menutreeScrollbar', stopTreeScrollbarDrag);
+        $(window).on('blur.menutreeScrollbar', stopTreeScrollbarDrag);
+    }
+
+    function getTreeScrollElement(wrap) {
+        var state = $(wrap).data('menutree-scrollbar');
+        return state && state.scroller ? state.scroller : $(wrap);
+    }
+
+    function initTreeScrollbar(wrap, opts, scrollEl, hostEl) {
+        if (!opts || opts.useCustomScrollbar !== true) return;
+        if (!isChromeKernel()) return;
+        wrap = $(wrap);
+        if (wrap.length == 0) return;
+
+        var target = scrollEl ? $(scrollEl) : wrap;
+        if (target.length == 0 || target.data('menutree-scrollbar')) return;
+        bindTreeScrollbarDocumentEvents();
+
+        var host;
+        var el;
+        if (scrollEl) {
+            el = target[0];
+            host = $(hostEl || target.parent());
+            host.addClass('menutree-accordion-scroll-host');
+            target.addClass('menutree-custom-scrollbar');
+        } else {
+            var children = wrap.children();
+            var inner = $('<div class="menutree-tree-scroll"></div>');
+            inner.append(children);
+            if (wrap.closest('.menutree-sp').length > 0) inner.css('height', 'auto');
+            wrap.addClass('menutree-custom-scrollbar').append(inner);
+            el = inner[0];
+            host = wrap;
+            target = inner;
+        }
+        var scroller = $(el);
+
+        var barV = $('<div class="menutree-scrollbar"><span class="menutree-scrollbar-btn-up"></span><span class="menutree-scrollbar-btn-down"></span><div class="menutree-scrollbar-thumb"></div></div>').appendTo(host);
+        var barH = $('<div class="menutree-scrollbar-h"><span class="menutree-scrollbar-btn-left"></span><span class="menutree-scrollbar-btn-right"></span><div class="menutree-scrollbar-thumb-h"></div></div>').appendTo(host);
+        var thumbV = barV.find('.menutree-scrollbar-thumb');
+        var thumbH = barH.find('.menutree-scrollbar-thumb-h');
+        var state = {
+            el: el, wrap: wrap, scroller: scroller, host: host, barV: barV, barH: barH, thumbV: thumbV, thumbH: thumbH,
+            dragging: false, dragAxis: 'v', startX: 0, startY: 0, startLeft: 0, startTop: 0,
+            trackW: 0, trackH: 0, maxTop: 0, maxLeft: 0
+        };
+
+        function update() {
+            var viewW = el.clientWidth;
+            var viewH = el.clientHeight;
+            var contentW = el.scrollWidth;
+            var contentH = el.scrollHeight;
+            if (viewW <= 0 || viewH <= 0) {
+                barV.hide();
+                barH.hide();
+                return;
+            }
+
+            var hasV = contentH > viewH + 1;
+            var hasH = contentW > viewW + 1;
+            var trackH = viewH - (hasH ? treeScrollbarSize : 0);
+            var trackW = viewW - (hasV ? treeScrollbarSize : 0);
+            if (trackH < 0) trackH = 0;
+            if (trackW < 0) trackW = 0;
+            state.trackH = trackH;
+            state.trackW = trackW;
+
+            var thumbAreaH = trackH - treeScrollbarBtnSizeV * 2;
+            if (thumbAreaH < 0) thumbAreaH = 0;
+            var thumbAreaW = trackW - treeScrollbarBtnSizeH * 2;
+            if (thumbAreaW < 0) thumbAreaW = 0;
+
+            if (hasV && thumbAreaH > 0) {
+                barV.show().css('height', trackH + 'px');
+                var thumbVHeight = Math.floor(thumbAreaH * viewH / contentH);
+                if (thumbVHeight < 24) thumbVHeight = 24;
+                if (thumbVHeight > thumbAreaH) thumbVHeight = thumbAreaH;
+                var maxTop = thumbAreaH - thumbVHeight;
+                var thumbVTop = treeScrollbarBtnSizeV + Math.floor(el.scrollTop / (contentH - viewH) * maxTop);
+                if (isNaN(thumbVTop) || thumbVTop < treeScrollbarBtnSizeV) thumbVTop = treeScrollbarBtnSizeV;
+                if (thumbVTop > treeScrollbarBtnSizeV + maxTop) thumbVTop = treeScrollbarBtnSizeV + maxTop;
+                state.maxTop = maxTop;
+                thumbV.css({ top: thumbVTop + 'px', height: thumbVHeight + 'px' });
+            } else {
+                barV.hide();
+                state.maxTop = 0;
+            }
+
+            if (hasH && thumbAreaW > 0) {
+                barH.show().css('width', trackW + 'px');
+                var thumbHWidth = Math.floor(thumbAreaW * viewW / contentW);
+                if (thumbHWidth < 24) thumbHWidth = 24;
+                if (thumbHWidth > thumbAreaW) thumbHWidth = thumbAreaW;
+                var maxLeft = thumbAreaW - thumbHWidth;
+                var thumbHLeft = treeScrollbarBtnSizeH + Math.floor(el.scrollLeft / (contentW - viewW) * maxLeft);
+                if (isNaN(thumbHLeft) || thumbHLeft < treeScrollbarBtnSizeH) thumbHLeft = treeScrollbarBtnSizeH;
+                if (thumbHLeft > treeScrollbarBtnSizeH + maxLeft) thumbHLeft = treeScrollbarBtnSizeH + maxLeft;
+                state.maxLeft = maxLeft;
+                thumbH.css({ left: thumbHLeft + 'px', width: thumbHWidth + 'px' });
+            } else {
+                barH.hide();
+                state.maxLeft = 0;
+            }
+
+            if (host !== wrap) {
+                var ulPos = scroller.position();
+                barV.css('top', ulPos.top + 'px');
+                barH.css('left', ulPos.left + 'px');
+            }
+        }
+
+        state.update = update;
+        target.data('menutree-scrollbar', state);
+        if (!scrollEl) wrap.data('menutree-scrollbar', state);
+        scroller.on('scroll.menutreeScrollbar', update);
+        $(window).on('resize.menutreeScrollbar', update);
+        if (!wrap.data('menutree-scrollbar-click')) {
+            wrap.data('menutree-scrollbar-click', true);
+            var clickTimer = null;
+            wrap.find('.menutree-tree').on('click.menutreeScrollbar', function () {
+                // tree 的展开/折叠动画为 slideDown/slideUp("normal")，约 400ms，动画过程中持续同步滑块
+                if (clickTimer) clearInterval(clickTimer);
+                var tick = 0;
+                updateTreeScrollbars(wrap);
+                clickTimer = setInterval(function () {
+                    updateTreeScrollbars(wrap);
+                    tick++;
+                    if (tick >= 10) {
+                        clearInterval(clickTimer);
+                        clickTimer = null;
+                        updateTreeScrollbars(wrap);
+                    }
+                }, 50);
+            });
+        }
+        thumbV.on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            state.dragging = true;
+            state.dragAxis = 'v';
+            state.startY = e.pageY;
+            state.startTop = parseInt(thumbV.css('top'), 10) || 0;
+            thumbV.css({ left: 0, width: treeScrollbarSize + 'px', borderRadius: (treeScrollbarSize / 2) + 'px' });
+            activeTreeScrollbar = state;
+            treeScrollbarMask.show();
+        }).on('wheel.menutreeScrollbar', function (e) {
+            var oe = e.originalEvent || {};
+            var delta = oe.deltaY || 0;
+            if (delta == 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollTop += delta;
+        });
+        thumbH.on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            state.dragging = true;
+            state.dragAxis = 'h';
+            state.startX = e.pageX;
+            state.startLeft = parseInt(thumbH.css('left'), 10) || 0;
+            thumbH.css({ top: 0, height: treeScrollbarSize + 'px', borderRadius: (treeScrollbarSize / 2) + 'px' });
+            activeTreeScrollbar = state;
+            treeScrollbarMask.show();
+        }).on('wheel.menutreeScrollbar', function (e) {
+            var oe = e.originalEvent || {};
+            var delta = oe.deltaX || oe.deltaY || 0;
+            if (delta == 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollLeft += delta;
+        });
+        barV.find('.menutree-scrollbar-btn-up').on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollTop -= treeScrollbarStep;
+        });
+        barV.find('.menutree-scrollbar-btn-down').on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollTop += treeScrollbarStep;
+        });
+        barH.find('.menutree-scrollbar-btn-left').on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollLeft -= treeScrollbarStep;
+        });
+        barH.find('.menutree-scrollbar-btn-right').on('mousedown.menutreeScrollbar', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            el.scrollLeft += treeScrollbarStep;
+        });
+        barV.on('mousedown.menutreeScrollbar', function (e) {
+            if (e.target !== barV[0]) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var y = e.pageY - barV.offset().top;
+            var thumbTop = parseInt(thumbV.css('top'), 10) || 0;
+            var thumbH = thumbV.outerHeight();
+            if (y < thumbTop) el.scrollTop -= el.clientHeight;
+            else if (y > thumbTop + thumbH) el.scrollTop += el.clientHeight;
+        }).on('wheel.menutreeScrollbar', function (e) {
+            var oe = e.originalEvent || {};
+            var delta = oe.deltaY || 0;
+            if (delta == 0) return;
+            e.preventDefault();
+            el.scrollTop += delta;
+        });
+        barH.on('mousedown.menutreeScrollbar', function (e) {
+            if (e.target !== barH[0]) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var x = e.pageX - barH.offset().left;
+            var thumbLeft = parseInt(thumbH.css('left'), 10) || 0;
+            var thumbW = thumbH.outerWidth();
+            if (x < thumbLeft) el.scrollLeft -= el.clientWidth;
+            else if (x > thumbLeft + thumbW) el.scrollLeft += el.clientWidth;
+        }).on('wheel.menutreeScrollbar', function (e) {
+            var oe = e.originalEvent || {};
+            var delta = oe.deltaX || oe.deltaY || 0;
+            if (delta == 0) return;
+            e.preventDefault();
+            el.scrollLeft += delta;
+        });
+        update();
+    }
+
+    function updateTreeScrollbar(wrap) {
+        var state = $(wrap).data('menutree-scrollbar');
+        if (state) state.update();
+    }
+
+    function updateTreeScrollbars(wrap) {
+        updateTreeScrollbar(wrap);
+        $(wrap).find('.menutree-li-level1>ul').each(function () {
+            updateTreeScrollbar(this);
+        });
+        syncNodeTextWidth($(wrap).find('.menutree-tree').first());
+    }
+
+    function syncNodeTextWidth(tree) {
+        tree = $(tree);
+        var opts = tree.data('menutree-node-overflow-opts');
+        if (!opts || (opts.nodeTextOverflow != 'ellipsis' && opts.nodeTextOverflow != 'wrap')) return;
+        tree.find('.tree-node').each(function () {
+            var node = this;
+            var $node = $(node);
+            var nodeWidth = node.clientWidth;
+            nodeWidth -= parseFloat($node.css('paddingLeft')) || 0;
+            nodeWidth -= parseFloat($node.css('paddingRight')) || 0;
+            if (nodeWidth <= 0) return;
+            var title = null;
+            var used = 0;
+            var children = node.children;
+            for (var i = 0; i < children.length; i++) {
+                var child = children[i];
+                var $child = $(child);
+                if ($child.hasClass('tree-title')) {
+                    title = child;
+                    continue;
+                }
+                if ($child.css('position') == 'absolute' || $child.css('display') == 'none') continue;
+                used += child.offsetWidth;
+                used += parseFloat($child.css('marginLeft')) || 0;
+                used += parseFloat($child.css('marginRight')) || 0;
+            }
+            if (!title) return;
+            var $title = $(title);
+            var maxWidth = nodeWidth - used;
+            maxWidth -= parseFloat($title.css('marginLeft')) || 0;
+            maxWidth -= parseFloat($title.css('marginRight')) || 0;
+            if (maxWidth < 20) maxWidth = 20;
+            $title.css('max-width', maxWidth + 'px');
+        });
+    }
+
+    function applyNodeTextOverflowClass(wrap, opts, tree) {
+        var v = opts.nodeTextOverflow;
+        $(wrap).removeClass('menutree-node-ellipsis menutree-node-wrap');
+        if (v == 'ellipsis' || v == 'wrap') {
+            $(wrap).addClass('menutree-node-' + v);
+            if (tree) {
+                $(tree).data('menutree-node-overflow-opts', opts);
+                syncNodeTextWidth(tree);
+            }
+            if (!nodeOverflowResizeReady) {
+                nodeOverflowResizeReady = true;
+                $(window).on('resize.menutreeNodeOverflow', function () {
+                    $('.menutree-tree').each(function () {
+                        if ($(this).data('menutree-node-overflow-opts')) syncNodeTextWidth(this);
+                    });
+                });
+            }
+        }
+    }
+
+    function applyNodeTextOverflow(tree, opts) {
+        if (opts.nodeTextOverflow != 'ellipsis' || !$.fn.tooltip) return;
+        tree.off('.menutreeTextOverflow').on('mouseenter.menutreeTextOverflow', '.tree-node', function () {
+            // 只有节点或标题真实溢出时才触发 tooltip，宽度变化后每次移入都重新判断
+            var $node = $(this);
+            var $title = $node.find('.tree-title').first();
+            if ($title.length == 0) return;
+            if (this.scrollWidth <= this.clientWidth && $title[0].scrollWidth <= $title[0].clientWidth) return;
+            if (!$.data(this, 'tooltip')) {
+                $node.tooltip({
+                    showEvent: 'tooltipshow',
+                    hideEvent: 'mouseleave',
+                    zIndex: 9900000,
+                    content: function () {
+                        var clone = $(this).find('.tree-title').first().clone();
+                        clone.find('.menutree-tip-count').remove();
+                        return clone.text();
+                    }
+                });
+            }
+            $node.trigger('tooltipshow');
+        });
+    }
+
     function resize(ele, size) {
         var opts = $.data(ele, "menutree").options;
         var panel = $.data(ele, "menutree").panel;
@@ -95,8 +464,9 @@
         
     };
     function resizeItem(ele){
-        var opts = $.data(ele, "menutree").options;
-        var panel = $.data(ele, "menutree").panel;
+        var state = $.data(ele, "menutree");
+        var opts = state.options;
+        var panel = state.panel;
         var cw=panel.find('.menutree-collapse-wrap');
         var sw=panel.find('.menutree-searchbox-wrap');
         var tw=panel.find('.menutree-tree-wrap');
@@ -108,6 +478,12 @@
             treeHeight=treeHeight-cw.outerHeight();
         }
         tw._outerHeight(treeHeight);
+        if (opts.accordion && state.tree) {
+            state._accordionPending = false;
+            setTreeAccordion(state.tree, opts);
+        } else {
+            updateTreeScrollbars(tw);
+        }
     }
     function setCollapse(ele){
         var state=$.data(ele, "menutree");
@@ -203,7 +579,7 @@
                     }else if(!q && opts.collapseAllOnNoSearch){
                         t.tree('collapseAll');
                     }
-                    
+                    updateTreeScrollbars(panel.find('.menutree-tree-wrap'));
                 }
 
             },
@@ -256,20 +632,30 @@
         
     }
 
-    function setTreeAccordion($tree){
+    function setTreeAccordion($tree, opts){
         var rootHeight=0;
         $tree.find('.menutree-li-level1>.tree-node').each(function(){
             rootHeight+=$(this).outerHeight();
         })
-        var parentHeight=$tree.closest('.menutree-tree-wrap').height();
+        var wrap=$tree.closest('.menutree-tree-wrap');
+        var titleHeight=0;
+        wrap.find('.menutree-tree-title:visible').each(function(){
+            titleHeight+=$(this).outerHeight(true);
+        });
+        var parentHeight=wrap.height()-titleHeight;
+        if(parentHeight<rootHeight) parentHeight=rootHeight;
         
         $tree.find('.menutree-li-level1>ul').each(function(){
             $(this).outerHeight(parentHeight-rootHeight);
         })
 
-        $tree.closest('.menutree-tree-wrap').addClass('menutree-tree-accordion')
-
-
+        wrap.addClass('menutree-tree-accordion')
+        if (opts && opts.accordion && opts.useCustomScrollbar) {
+            $tree.find('.menutree-li-level1>ul').each(function(){
+                initTreeScrollbar(wrap, opts, this, $(this).parent());
+            });
+        }
+        updateTreeScrollbars(wrap);
 
 
     }
@@ -360,12 +746,23 @@
                     if(!p) return false;
                 }
 
+            },onExpand:function(node){
+                if(opts.onExpand) opts.onExpand.call(t[0],node);
+                updateTreeScrollbars(tw); //动画结束后精确同步
+            },onCollapse:function(node){
+                if(opts.onCollapse) opts.onCollapse.call(t[0],node);
+                updateTreeScrollbars(tw); //动画结束后精确同步
             },onLoadSuccess:function(node,data){
                 opts.onLoadSuccess.call(ele,node,data);
                 addTreeLiCls(t)  //为树各级节点的li元素增加样式类
+                updateTreeScrollbars(tw);
                 //setTreeDataState(data,!node,opts.onlyOneExpanded,opts.rootCollapsible);
                 if(opts.accordion){
-                    setTreeAccordion(t);
+                    state._accordionPending = true;
+                    if (tw.outerHeight() > 0) {
+                        state._accordionPending = false;
+                        setTreeAccordion(t, opts);
+                    }
                 }
             },loadFilter:function(data,par){
                 var tdata=opts.loadFilter.call(ele,data,par);
@@ -386,6 +783,8 @@
             }
         })
         t.tree(treeOpts);
+        applyNodeTextOverflowClass(tw, opts, t);
+        applyNodeTextOverflow(t, opts);
 
 
         if(opts.title) {
@@ -462,6 +861,8 @@
 
             ///加载主树节点某一节点所有数据
             subtree.tree('loadData', subData);
+            applyNodeTextOverflow(subtree, opts);
+            syncNodeTextWidth(subtree);
 
             ///同步主树的选中状态
             var maintree=state.tree;
@@ -477,6 +878,7 @@
                 formatData(data,q,null,opts.searchFields);
                 var keepRoot=!opts.rootCollapsible;  //如果root菜单可折叠 则不keeproot
                 formatNode(data,q,true,keepRoot );
+                updateTreeScrollbar(sp.find('.menutree-tree-wrap'));
             }
 
 
@@ -493,7 +895,7 @@
             }
 
             var subtreeWarp=sp.find('.menutree-tree-wrap');
-            subtreeWarp.css({
+            getTreeScrollElement(subtreeWarp).css({
                 'maxHeight':sbumenuMaxHeight+'px',
                 'overflowY':'auto',
                 'overflowX':'hidden'
@@ -501,12 +903,16 @@
 
 
             sp.panel("resize", { width: opts.width, height: 'auto' });
+            updateTreeScrollbar(subtreeWarp);
+            setTimeout(function () {
+                updateTreeScrollbar(subtreeWarp);
+            }, 0);
 
             autoMoveSubTreeToBestPosition(ele); //自动将子树移动到最佳位置
 
             $li.addClass('menutree-root-hover');
         }
-
+        if (!opts.accordion) initTreeScrollbar(tw, opts);
     }
 
 
@@ -633,11 +1039,13 @@
                 var maintree=state.tree;
                 var t=maintree.tree('find',node.id);
                 maintree.tree('expand',t.target);
+                updateTreeScrollbars(tw); //动画结束后精确同步
                 debounced_onSubTreeContentHeightChange(ele); //延时处理子树内容高度变化
             },onCollapse:function(node){
                 var maintree=state.tree;
                 var t=maintree.tree('find',node.id);
                 maintree.tree('collapse',t.target);
+                updateTreeScrollbars(tw); //动画结束后精确同步
                 debounced_onSubTreeContentHeightChange(ele); //延时处理子树内容高度变化
             },onSelect:function(node){
                 var maintree=state.tree;
@@ -662,9 +1070,13 @@
                 return tdata;
             },onLoadSuccess:function(node,data){
                 addTreeLiCls(t)
+                updateTreeScrollbars(tw);
             }
         })
         t.tree(treeOpts);
+        applyNodeTextOverflowClass(tw, opts, t);
+        applyNodeTextOverflow(t, opts);
+        initTreeScrollbar(tw, opts);
 
 
         t.off('.menutree').on('mouseenter.menutree', function () {
@@ -873,7 +1285,7 @@
 
 
         var t = $(ele);
-        return $.extend({width:width,minwidth:minwidth},$.fn.combo.parseOptions(ele), $.parser.parseOptions(ele, ["width","height","prompt",{fit:'boolean'}]));
+        return $.extend({width:width,minwidth:minwidth},$.fn.combo.parseOptions(ele), $.parser.parseOptions(ele, ["width","height","prompt","nodeTextOverflow",{fit:'boolean'},{useCustomScrollbar:'boolean'}]));
     };
     $.fn.menutree.defaults = $.extend({}, $.fn.tree.defaults,{
         title: '',  //标题
@@ -883,6 +1295,8 @@
         height:'auto',
         fit:false,
         searchable:true,
+        useCustomScrollbar:false, //是否启用自定义滚动条（仅 Chrome 内核生效）
+        nodeTextOverflow:'', //节点文本溢出行为：ellipsis 截断并显示 tooltip，wrap 换行，其它保持现状
         animate:true,
         onlyOneExpanded:true  //同级只允许展开一个菜单组
         ,searchFields:''  //除text字段外 用于查询过滤的字段

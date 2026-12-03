@@ -35,6 +35,10 @@ $("#btn").linkbutton("disable");
 
 # 更新日志 #
 
+## 2026-12-03
+- `menutree`增加配置项`useCustomScrollbar`,为`true`时使用自定义滚动条代替浏览器原生
+- `menutree`增加配置项`nodeTextOverflow`,控制节点文本溢出处理方式：默认不处理滚动；`ellipsis`显示省略号+`tooltip`；`wrap`换行显示
+
 ## 2026-12-01
 - :sparkles: `datagrid`配置`nowrap:false`（行高自动适应）时组件自动为表格body添加 `datagrid-body-padding7`样式 [7393232]
 - - `autoRowPadding:false` 可关闭此默认,仅 pure/iHOS 主题提供

@@ -350,7 +350,18 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 				<td>false</td>
 				<td>使用手风琴模式时，根节点个数不宜过多</td>
 			</tr>
-
+			<tr>
+				<td>useCustomScrollbar</td>
+				<td>使用自定义滚动条（代替原生）<code>20261203</code></td>
+				<td>false</td>
+				<td>当需要显示滚动条时，是否使用自定义滚动条代替原生滚动条</td>
+			</tr>
+			<tr>
+				<td>nodeTextOverflow</td>
+				<td>节点文本溢出处理方案<code>20261203</code></td>
+				<td>false</td>
+				<td>当节点文本溢出时的处理方案<br>默认不处理整体横向滚动；<br><code>wrap</code>：自动换行；<br><code>ellipsis</code>：省略号+<code>tooltip</code>提示</td>
+			</tr>
 			
 			<tr class="mthtitle">
 				<th>方法名</th>

@@ -830,3 +830,196 @@
   }
 
 }
+
+/* menutree 自定义滚动条：useCustomScrollbar=true 时由 JS 启用，仅 Chrome 内核生效 */
+.menutree-tree-wrap.menutree-custom-scrollbar {
+  position: relative;
+  overflow: hidden;
+}
+.menutree-tree-wrap.menutree-custom-scrollbar .menutree-tree-scroll {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar,
+  &::-webkit-scrollbar-button,
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-thumb,
+  &::-webkit-scrollbar-corner {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+.menutree-scrollbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 16px;
+  z-index: 3;
+  display: none;
+  pointer-events: auto;
+  background-color: transparent;
+
+  .menutree-scrollbar-thumb {
+    position: absolute;
+    left: 4px;
+    width: 8px;
+    min-height: 24px;
+    border-radius: 4px;
+    background-color: var(--scrollbar-thumb-bgcolor, rgba(66, 70, 86, 0.3));
+    pointer-events: auto;
+    cursor: pointer;
+    transition: width 0.15s, left 0.15s, background-color 0.15s;
+
+    &:hover {
+      left: 0;
+      width: 16px;
+      border-radius: 8px;
+      background-color: var(--scrollbar-thumb-hover-bgcolor, rgba(66, 70, 86, 0.6));
+    }
+  }
+}
+
+.menutree-scrollbar-h {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 16px;
+  z-index: 3;
+  display: none;
+  pointer-events: auto;
+  background-color: transparent;
+
+  .menutree-scrollbar-thumb-h {
+    position: absolute;
+    top: 4px;
+    height: 8px;
+    min-width: 24px;
+    border-radius: 4px;
+    background-color: var(--scrollbar-thumb-bgcolor, rgba(66, 70, 86, 0.3));
+    pointer-events: auto;
+    cursor: pointer;
+    transition: height 0.15s, top 0.15s, background-color 0.15s;
+
+    &:hover {
+      top: 0;
+      height: 16px;
+      border-radius: 8px;
+      background-color: var(--scrollbar-thumb-hover-bgcolor, rgba(66, 70, 86, 0.6));
+    }
+  }
+}
+
+.menutree-scrollbar-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483647;
+  display: none;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+body {
+  --menutree-scrollbar-arrow-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAeCAMAAADkbuu7AAAARVBMVEVMaXFCRVM/Pz8/RFVAQE9AQ1dBRlVDR1dDQ1c/QVU4OFU/P1FARVRAQ1RARVVARVVBRVVBRVVERFVARVU/RFU/RlVARFNM31AkAAAAF3RSTlMASQydESLMQCYwCRybq7Wqv7Q8jjx4dzQchYUAAAG6SURBVHja7ZXrjoMgEIVXUZEKWm/7/o+6Z0A4QjZpbJpm0+z8MSbfmSPMxa/PjNvQ9n073OJ7YzatN9O8im/6Iw6i1Ue0z/P1utbpe4AapQweN68HWjlX4VF8E3kJ8jHI1/Z+t9FhQH7XdQ4Og7wb5J+7boaDCcQOFprvyK9goVkjb8FCY7VhfqWSQyv5p0kc/BkXyT+O4rAFQljRRF5Y0UReWNGAjwJV11BRMBkDFQVjVUGll0AIa6GJvLAOmsgLO0MDPsQOFqo9HRksVDwyWKh4ZDik/ODFQfJHXhwkP/irRbvaFO9q08eDs2i9mOYy/x9/epuGknE7Yje+jm/YdOe2a5/n0+bi4LjVj00anNkeY8NtR95vuzNv52LM0ubiNp384HObjmHwue3OvGy7Mz+m3cv8QcBtCgHOyG0KwUaBOJDvjTiQ15V3IL8yP6LvleRHhHetneRHkIHDSt47KPLewYGngS0MXGEwlwa2MHCFwUyD7MTc79kVhTtdfr/TNtQsuyL+DeiQFRkOWZHhkBdZFUWe8iKnvwEd9rxNp6JNx7xNVdGmU9GmyA/+fYP2ePQXbPfL/IfED2qQIR+pf4woAAAAAElFTkSuQmCC);
+}
+[data-theme=bgdark] body,
+body[data-theme=bgdark] {
+  --menutree-scrollbar-arrow-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAAeBAMAAAAhnga6AAAAIVBMVEVHcEz///////////////////////////////////////+PBM77AAAAC3RSTlMARigMe44xYx9Mnzg7tt8AAAFDSURBVHic3ZLPSsNAEIeH5hA9DmohNxklemxzML0qJDkLuSS3pnkAsXvxJvUFDBJ8grynM7MpSsmWBtFD55DAt8z+md8H8I+1IHqT/x3i6hDuEdcM4AQRg9e9PF7LN6I6pSuAObYFnn03RNKgnEu5ZzLeADZhkle3AMug7Jopg8+Z9yLcVGEmPGmCfKoHZEaOoDpPUgLAtisLZGDWcSY8SetceFm0nXDngmsj99GOqw4+7kOIv3cYdnw8tok0DIxV+eVvgjuKWti38eNWB3HPTk+s/CnrEI/f5csBPXM+EtC95nOquUF0o7nB/Hybm2ee5McKPLABosCjGuCrGbC5VjNgebE1I7YLLFnFjolkDdqN9AgK1T3AoHcPLBdbSReYY7+TclKJAbG3293gOxr8sVca/ejRY90JaLKjvYuPV+Ov6gsmn3qqp+1PEQAAAABJRU5ErkJggg==);
+}
+.menutree-scrollbar-btn-up,
+.menutree-scrollbar-btn-down,
+.menutree-scrollbar-btn-left,
+.menutree-scrollbar-btn-right {
+  position: absolute;
+  width: 16px;
+  height: 12px;
+  pointer-events: auto;
+  cursor: pointer;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-image: var(--menutree-scrollbar-arrow-image);
+}
+.menutree-scrollbar-btn-up { top: 0; background-position: 0 -1px; }
+.menutree-scrollbar-btn-down { bottom: 0; background-position: -48px -4px; }
+.menutree-scrollbar-btn-left { left: 0; top: 2px; background-position: -1px -16px; }
+.menutree-scrollbar-btn-right { right: 0; top: 2px; background-position: -50px -16px; }
+
+.menutree-li-level1.menutree-accordion-scroll-host {
+  position: relative;
+}
+.menutree-li-level1>ul.menutree-custom-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar,
+  &::-webkit-scrollbar-button,
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-thumb,
+  &::-webkit-scrollbar-corner {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.menutree-tree-wrap.menutree-node-ellipsis,
+.menutree-tree-wrap.menutree-node-wrap {
+  .menutree-tree.tree {
+    .tree-node {
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    li li>.tree-node .tree-title {
+      padding-right: 15px !important;
+    }
+  }
+}
+.menutree-tree-wrap.menutree-node-ellipsis {
+  .menutree-tree.tree .tree-node .tree-title {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.menutree-tree-wrap.menutree-node-wrap {
+  .menutree-tree.tree {
+    &>li>.tree-node {
+      height: auto !important;
+      min-height: 44px;
+      .tree-title {
+        height: auto !important;
+        line-height: 24px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        white-space: normal;
+        word-break: break-all;
+      }
+    }
+    li li>.tree-node {
+      height: auto !important;
+      min-height: 38px;
+      .tree-title {
+        height: auto !important;
+        line-height: 24px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow: hidden;
+        white-space: normal;
+        word-break: break-all;
+      }
+    }
+  }
+}
