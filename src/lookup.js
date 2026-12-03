@@ -431,7 +431,6 @@
         /*销毁放大镜:隐藏浮层、销毁候选列表表格、解绑事件并清理状态
           销毁后该输入框可重新初始化(lookup)组件 需求7535467*/
         destroy: function (jq) {
-            return ;
             return jq.each(function () {
                 var target = this;
                 var state = $.data(target, "lookup");

@@ -328,7 +328,7 @@
             return jq;
         }, destroy: function (jq) {
             return jq.each(function () {
-                //_destroy(this);
+                _destroy(this);
             });
         }, resize: function (jq, _894) {
             return jq.each(function () {
