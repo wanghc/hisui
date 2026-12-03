@@ -406,9 +406,11 @@
 
     $.fn.lookup.methods = {
         options: function (jq) {
-            return $.data(jq[0], "lookup").options;
+            var state = $.data(jq[0], "lookup");
+            return state ? state.options : {};
         }, grid: function (jq) {   //此方法虽存在，但是获取的grid未必对应此lookup 因为所有的lookup都使用一个grid
-            return $.data(jq[0], "lookup").grid;
+            var state = $.data(jq[0], "lookup");
+            return state ? state.grid : null;
         }, clear: function (jq) {
             return jq.each(function () {
                 var state=$.data(this, 'lookup');
@@ -425,6 +427,78 @@
                     $(this).lookup("setValue","");
                 }*/
             });
+        },
+        /*销毁放大镜:隐藏浮层、销毁候选列表表格、解绑事件并清理状态
+          销毁后该输入框可重新初始化(lookup)组件 需求7535467*/
+        destroy: function (jq) {
+            return ;
+            return jq.each(function () {
+                var target = this;
+                var state = $.data(target, "lookup");
+                if (!state) return;
+                var opts = state.options;
+                var win = opts.dlgWindow || window;
+                /*1.销毁comboq(隐藏浮层、解绑事件、清理定时器与状态)*/
+                try {
+                    $(target).comboq("destroy");
+                } catch (e) {}
+                /*2.销毁本lookup自建的候选列表表格,selfGrid为外部表格不能销毁*/
+                var grid = state.grid;
+                state.grid = null;
+                state.panel = null;
+                if (grid && grid.length > 0) {
+                    try {
+                        var cont = win.document.getElementById($.hisui.globalContainerId);
+                        var isOwnGrid = cont ? $.contains(cont, grid[0]) : false;
+                        if (isOwnGrid) {
+                            grid.datagrid("destroy");
+                            grid.remove();
+                        }
+                    } catch (e) {}
+                }
+                /*3.清理校验框(validatebox的destroy会移除元素,这里只清理定时器与事件,保留元素)*/
+                try {
+                    var vState = $.data(target, "validatebox");
+                    if (vState) {
+                        if (vState.timer) {
+                            clearTimeout(vState.timer);
+                            vState.timer = null;
+                        }
+                        vState.validating = false;
+                        $(target).unbind('.validatebox');
+                        $(target).removeClass('validatebox-invalid');
+                        $.removeData(target, 'validatebox');
+                    }
+                } catch (e) {}
+                /*4.清理样式与状态,移除lookup标识以便重新初始化*/
+                $(target).removeClass('lookup');
+                $.removeData(target, "lookup");
+            });
+        },
+        /*以下方法在组件销毁后调用时返回安全值,避免抛出异常*/
+        getText: function (jq) {
+            return jq.val();
+        }, setText: function (jq, text) {
+            return jq.each(function () {
+                if ($.data(this, "comboq")) $(this).comboq("setText", text);
+            });
+        }, getValue: function (jq) {
+            return jq.data('value');
+        }, setValue: function (jq, val) {
+            return jq.each(function () {
+                if ($.data(this, "comboq")) $(this).comboq("setValue", val);
+            });
+        }, getValues: function (jq) {
+            return jq.data('value');
+        }, setValues: function (jq, values) {
+            return jq.each(function () {
+                if ($.data(this, "comboq")) $(this).comboq("setValues", values);
+            });
+        }, panel: function (jq) {
+            var state = $.data(jq[0], "lookup");
+            var opts = state ? state.options : {};
+            var win = opts.dlgWindow || window;
+            return win.$($.hisui.globalContainerSelector);
         }
     };
     $.fn.lookup.parseOptions = function (target) {

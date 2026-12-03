@@ -64,3 +64,4 @@ test-cryze/
 .workbuddy/memory/*
 !.workbuddy/memory/MEMORY.md
 backup*
+.mcp.json

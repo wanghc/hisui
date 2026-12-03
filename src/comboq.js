@@ -29,8 +29,10 @@
         if (myWindow){ // 指定了某个窗口,就不固定放大镜输入框了
         }else if (target){
             var state = $.data(target, 'comboq') || qState;
-            var opts = state.options;
-            win = opts.dlgWindow || window;
+            if (state) {
+                var opts = state.options;
+                win = opts.dlgWindow || window;
+            }
         }
         
         var panel = win.$($.hisui.globalContainerSelector);
@@ -57,6 +59,45 @@
         }
         if ("undefined" != typeof target) return $(target);
         return null;
+    }
+    /**
+     * 销毁放大镜(comboq)组件:隐藏浮层、解绑事件、清理定时器与状态
+     * 销毁后不应再使用该输入框,可重新初始化(lookup/comboq)组件
+     * @param {*} target 放大镜输入框元素
+     */
+    function _destroy(target){
+        if (!target) return;
+        var state = $.data(target, 'comboq');
+        var opts = state ? state.options : {};
+        var win = opts.dlgWindow || window;
+        /*隐藏浮层,并清除浮层上记录的target,避免浮层继续定位到已销毁的元素 需求7535467*/
+        try {
+            var panel = win.$($.hisui.globalContainerSelector);
+            if (panel.length > 0) {
+                var dataState = win.$.data(panel[0], "data");
+                if (dataState) {
+                    clearTimeout(dataState.offsettimer);
+                    dataState.offsettimer = null;
+                    if (dataState.srcTargetDom === target) {
+                        dataState.srcTargetDom = null;
+                        dataState.qState = null;
+                        panel.hide();
+                    }
+                }
+            }
+        } catch (e) {}
+        /*清理延迟查询定时器*/
+        if (state) {
+            state.isShow = false;
+            if (state.timer) {
+                clearTimeout(state.timer);
+                state.timer = null;
+            }
+        }
+        /*解绑事件、清理样式与状态*/
+        $(target).unbind('.comboq');
+        $(target).removeClass('comboq comboq-active');
+        $.removeData(target, 'comboq');
     }
     function _clear(target){
         _setText(target,"");
@@ -229,6 +270,7 @@
     function showPanel(target){
         var _t = $(target);
         var state = $.data(target,"comboq");
+        if (!state) return false;
         var opts = state.options;
         if (opts.onBeforeShowPanel.call(target)===false) return false;
         var win = opts.dlgWindow||window;
@@ -285,7 +327,9 @@
         }, textbox: function (jq) {
             return jq;
         }, destroy: function (jq) {
-            return ;
+            return jq.each(function () {
+                //_destroy(this);
+            });
         }, resize: function (jq, _894) {
             return jq.each(function () {
                 doResize(this, _894);

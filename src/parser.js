@@ -538,6 +538,11 @@
         var target = state.srcTargetDom;
         var _t = $(target);
         var panel = $($.hisui.globalContainerSelector);
+        /*定位基准元素失效(已脱离文档/不可见)时,隐藏浮层,避免定位到界面左上角 需求7535467*/
+        if (!target || !_t.length || !target.ownerDocument || !target.ownerDocument.documentElement || !$.contains(target.ownerDocument.documentElement, target) || !_t.is(':visible')) {
+            if (panel.is(':visible')) { panel.hide(); }
+            return;
+        }
         // var offset = _t.offset();
         //panel.offset({top:offset.top+_t._outerHeight(),left:offset.left});
         /**清除上一次定时器,当调用renderRowSummary方法时,会多次触发fixPanelTLWH,不用多个定时器来计算位置 */
