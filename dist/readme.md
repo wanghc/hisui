@@ -39,6 +39,7 @@ $("#btn").linkbutton("disable");
 - `menutree`增加配置项`useCustomScrollbar`,为`true`时使用自定义滚动条代替浏览器原生
 - `menutree`增加配置项`nodeTextOverflow`,控制节点文本溢出处理方式：默认不处理滚动；`ellipsis`显示省略号+`tooltip`；`wrap`换行显示
 - :bug: `tooltip` 提示框超出屏幕右边界时自动左移,与屏幕左/右边界均保持10px间距,箭头同步偏移仍指向原单元格 [7659610]
+- `menutree`在纯净风格下样式调整
 
 ## 2026-12-01
 - :sparkles: `datagrid`配置`nowrap:false`（行高自动适应）时组件自动为表格body添加 `datagrid-body-padding7`样式 [7393232]

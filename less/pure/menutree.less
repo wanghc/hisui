@@ -175,36 +175,59 @@
           background-color:#f1f7fe;
           line-height: 44px;
           position: relative;
-          font-weight: bold;
+          font-weight: normal;
           color: @menutree-root-color;
           position: relative;
           border-bottom: 1px solid @panel-header-bdcolor;
 
           .tree-icon{
             color: #666666;
+            font-size: 16px;
           }
 
           .tree-hit {
             position: absolute;
-            height: 16px;
-            width: 16px;
+            height: 28px;
+            width: 28px;
             top: 50%;
-            margin-top: -8px;
-            right: 10px;
+            margin-top: -14px;
+            right: 9px;
+            font-family: Mw_mifonts;
+            line-height: 28px;
+            text-align: center;
+            color:#939393;
+            font-weight: 400;
 
             &.tree-collapsed {
-              background: @menutree-gray-thin-arrow-down;
+              background: transparent;
+            }
+            &.tree-collapsed::before{
+              content: "\f624";
+              display: inline-block;
+              font-size: 16px;
+              text-rendering: auto;
+              -webkit-font-smoothing: antialiased;
+              -moz-osx-font-smoothing: grayscale;
             }
 
             &.tree-expanded {
-              background: @menutree-gray-thin-arrow-up;
+              background: transparent;
+            }
+            &.tree-expanded::before{
+              transform: rotate(180deg);
+              content: "\f624";
+              display: inline-block;
+              font-size: 16px;
+              text-rendering: auto;
+              -webkit-font-smoothing: antialiased;
+              -moz-osx-font-smoothing: grayscale;
             }
 
             &:hover {
-              background-color: rgba(255, 255, 255, 0.3);
-              -moz-border-radius: 2px;
-              -webkit-border-radius: 2px;
-              border-radius: 2px;
+              background-color: #d7e9ff;;
+              -moz-border-radius: 6px;
+              -webkit-border-radius: 6px;
+              border-radius: 6px;
             }
           }
 
@@ -252,23 +275,44 @@
 
             .tree-hit {
               width: 16px;
-              height: 16px;
-	            margin: 0;
-              margin-top: 9px;
+              height: 38px;
+              line-height: 38px;
+              margin: 0;
+              font-family: Mw_mifonts;
+              text-align: center;
+              color:#939393;
+              font-weight: 400;
+              
 		
 
               &.tree-collapsed {
-                background: @menutree-gray-little-arrow-right;
+                background: transparent;
                 &.tree-collapsed-hover {
-                  background: @menutree-blue-little-arrow-right;
+                  background: transparent;
                 }
               }
-  
+              &.tree-collapsed::before{
+                content: "\f476";
+                transform: rotate(270deg);
+                display: inline-block;
+                font-size: 16px;
+                text-rendering: auto;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+              }
               &.tree-expanded {
-                background: @menutree-gray-little-arrow-down;
+                background: transparent;
                 &.tree-expanded-hover {
-                  background: @menutree-blue-little-arrow-down;
+                  background: transparent;
                 }
+              }
+              &.tree-expanded::before{
+                content: "\f476";
+                display: inline-block;
+                font-size: 16px;
+                text-rendering: auto;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
               }
 
             }
@@ -276,10 +320,10 @@
             &.tree-node-selected,
             &.tree-node-hover {
               .tree-hit.tree-collapsed {
-                background: @menutree-blue-little-arrow-right;
+                background: transparent;
               }
               .tree-hit.tree-expanded {
-                background: @menutree-blue-little-arrow-down;
+                background: transparent;
               }
             }
 
@@ -316,6 +360,11 @@
       .menutree-li-level2>.tree-node.menutree-child-selected{
         font-weight: 700;
       }
+      .menutree-li-level1>.tree-node:hover,
+      .menutree-li-level2>.tree-node:hover{
+        font-weight: 700;
+      }
+
       .menutree-tip-count {
         display: block;
         position: absolute;
@@ -348,18 +397,24 @@
       }
       
     }
-    .menutree-tree.menutree-tree-nox.tree>li>ul .tree-node{ 
-      padding-left: 10px;
-      margin: 0 15px;
+    .menutree-tree.menutree-tree-nox.tree>li>ul {
+        .menutree-li-level2>.tree-node:hover{
+          font-weight: normal;
+        }
+        .tree-node{ 
+          padding-left: 10px;
+          margin: 0 15px;
 
-      .tree-indent.tree-indent-hit{
-        width: 5px;;
-      }
+          .tree-indent.tree-indent-hit{
+            width: 5px;;
+          }
+        }
     }
 
     &.menutree-tree-norootcollapse{  //根节点不允许折叠的
       .menutree-tree.tree { //
         &>li>.tree-node {
+          font-weight: 700;
           .tree-hit.tree-expanded {
             display: none;
           }
@@ -665,11 +720,11 @@
             }
 
             .tree-node {
-              padding-left:22px;
+              padding-left:12px;
               height: 38px;
               line-height: 38px;
               position: relative;
-              margin: 0 5px;
+              margin: 0 15px;
   
               &.tree-node-hover {
                 background-color:@menutree-sub-node-hover-bgcolor;                
@@ -694,7 +749,7 @@
         &.menutree-tree-nox{
           &>li >ul{
             .tree-node {
-              padding-left: 20px;
+              padding-left: 10px;
             }
           }
         }
