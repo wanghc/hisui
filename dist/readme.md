@@ -37,7 +37,8 @@ $("#btn").linkbutton("disable");
 
 ## 2026-12-04
 - 纯净版本无数据插画替换 [7494552]
-
+- `dialog`内容区（空白区域）增加6px圆角，`doc/pages/dialog.php`示例弹出窗口同步 [7599615]
+- `pure`风格下按钮focus颜色与hover修改 [7599638]
 
 ## 2026-12-03
 - `menutree`增加配置项`useCustomScrollbar`,为`true`时使用自定义滚动条代替浏览器原生

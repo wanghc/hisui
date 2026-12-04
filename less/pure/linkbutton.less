@@ -45,12 +45,12 @@
     }
   }
   &:hover{
-    background: #006EDB;
+    background: @linkbutton-def-hover-bgcolor;
     color:#FFF;
-    border: 1px solid #006EDB;
+    border: 1px solid @linkbutton-def-hover-bgcolor;
     filter: none;
     .l-btn-icon{
-      background-color: #006EDB;
+      background-color: @linkbutton-def-hover-bgcolor;
     }
     text-decoration: none;
   }
@@ -464,9 +464,17 @@ wanghc 20180516 .big后移，在ie7下这种选择器会变成最后一个类选
         border-color: @linkbutton-white-disabled-border-color;
       }
     }
-    &.white:hover,&.white.l-btn-focus{
+    &.white:hover{
       background-color: @linkbutton-white-hover-bgcolor;
       border-color: @linkbutton-white-hover-border-color;
+      &.l-btn-disabled,&.l-btn-waiting {
+        background:@linkbutton-white-disabled-bgcolor;
+        border-color: @linkbutton-white-disabled-border-color;
+      }
+    }
+    &.white.l-btn-focus{
+      background-color: @linkbutton-white-click-bgcolor;
+      border-color: @linkbutton-white-click-border-color;
       &.l-btn-disabled,&.l-btn-waiting {
         background:@linkbutton-white-disabled-bgcolor;
         border-color: @linkbutton-white-disabled-border-color;
@@ -482,8 +490,16 @@ wanghc 20180516 .big后移，在ie7下这种选择器会变成最后一个类选
         border-color: @linkbutton-blue-disabled-border-color;
       }
     }
-    &.blue:hover,&.blue.l-btn-focus{
-      background-color: #D7E9FF;
+    &.blue:hover{
+      background-color: @linkbutton-blue-hover-bgcolor;
+      border-color: #A5D5FF;
+      &.l-btn-disabled,&.l-btn-waiting {
+        background:@linkbutton-blue-disabled-bgcolor;
+        border-color: @linkbutton-blue-disabled-border-color;
+      }
+    }
+    &.blue.l-btn-focus{
+      background-color: @linkbutton-blue-click-bgcolor;
       border-color: #A5D5FF;
       &.l-btn-disabled,&.l-btn-waiting {
         background:@linkbutton-blue-disabled-bgcolor;
@@ -500,7 +516,15 @@ wanghc 20180516 .big后移，在ie7下这种选择器会变成最后一个类选
         border-color: @linkbutton-green-disabled-bgcolor;
       }
     }
-    &.green:hover,&.green.l-btn-focus{
+    &.green:hover{
+      background-color: @linkbutton-green-hover-bgcolor;
+      border-color: @linkbutton-green-hover-bgcolor;
+      &.l-btn-disabled,&.l-btn-waiting {
+        background:@linkbutton-green-disabled-bgcolor;
+        border-color:@linkbutton-green-disabled-bgcolor;
+      }
+    }
+    &.green.l-btn-focus{
       background-color: @linkbutton-green-click-bgcolor;
       border-color: @linkbutton-green-click-bgcolor;
       &.l-btn-disabled,&.l-btn-waiting {
@@ -518,7 +542,15 @@ wanghc 20180516 .big后移，在ie7下这种选择器会变成最后一个类选
         border-color: @linkbutton-yellow-disabled-bgcolor;
       }
     }
-    &.yellow:hover,&.yellow.l-btn-focus{
+    &.yellow:hover{
+      background-color: @linkbutton-yellow-hover-bgcolor;
+      border-color: @linkbutton-yellow-hover-bgcolor;
+      &.l-btn-disabled,&.l-btn-waiting {
+        background:@linkbutton-yellow-disabled-bgcolor;
+        border-color:@linkbutton-yellow-disabled-bgcolor;
+      }
+    }
+    &.yellow.l-btn-focus{
       background-color: @linkbutton-yellow-click-bgcolor;
       border-color: @linkbutton-yellow-click-bgcolor;
       &.l-btn-disabled,&.l-btn-waiting {
@@ -536,7 +568,15 @@ wanghc 20180516 .big后移，在ie7下这种选择器会变成最后一个类选
         border-color: @linkbutton-red-disabled-bgcolor;
       }
     }
-    &.red:hover,&.red.l-btn-focus{
+    &.red:hover{
+      background-color: @linkbutton-red-hover-bgcolor;
+      border-color: @linkbutton-red-hover-bgcolor;
+      &.l-btn-disabled,&.l-btn-waiting {
+        background:@linkbutton-red-disabled-bgcolor;
+        border-color:@linkbutton-red-disabled-bgcolor;
+      }
+    }
+    &.red.l-btn-focus{
       background-color: @linkbutton-red-click-bgcolor;
       border-color: @linkbutton-red-click-bgcolor;
       &.l-btn-disabled,&.l-btn-waiting {
