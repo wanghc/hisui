@@ -35,6 +35,10 @@ $("#btn").linkbutton("disable");
 
 # 更新日志 #
 
+## 2026-12-04
+- 纯净版本无数据插画替换 [7494552]
+
+
 ## 2026-12-03
 - `menutree`增加配置项`useCustomScrollbar`,为`true`时使用自定义滚动条代替浏览器原生
 - `menutree`增加配置项`nodeTextOverflow`,控制节点文本溢出处理方式：默认不处理滚动；`ellipsis`显示省略号+`tooltip`；`wrap`换行显示
