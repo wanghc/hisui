@@ -10,6 +10,11 @@ $PAGE_CONTEXT = $PAGE_CONTEXT ?? [];
 <html>
 <head>
 	<?php echo renderHisuiResources($PAGE_CONTEXT['version'],$PAGE_CONTEXT['title']); ?>
+	<?php 
+    if ($PAGE_CONTEXT['version']=="pure" || $PAGE_CONTEXT['version']=="vben"){
+        echo '<link rel="stylesheet" type="text/css" href="../css/dialog.' . $PAGE_CONTEXT['version'] . '.css">';
+    }
+    ?>
 </head>
 
     <body>

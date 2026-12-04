@@ -1,0 +1,4 @@
+.panel-body.panel-body-noheader.dialog-content {
+  background: transparent content-box;
+  border-radius: 6px;
+}
