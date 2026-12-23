@@ -14,6 +14,8 @@
 ## 工作约定
 
 - **临时分析文件统一放在 `.workbuddy/tmp/` 下**，不落地到项目根目录，避免污染 git 工作区。分析完成后主动清理。
+- **归档约定（2026-12-23 用户明确）**：hisui 仓库**不建 .agent/records**；hisui 相关需求修改说明统一归档到 `D:\his-mediway-iris\.agent\records\<年>\<月>\<需求号>-<需求概述>\CHANGELOG.md`（六节规范，见 iris .agent/records/README.md）。
+- **构建产物同步**：gulpfile.js 有 `min-js-mv` / `min-css-mv` 任务（依赖 min-js/min-css），构建后自动把 `dist/js/jquery.hisui{,.min}.js`、`dist/css/hisui*.css`（含 locale 子目录）、`dist/readme.md` 同步到 `D:\his-mediway-iris\frontend\base\scripts_lib\hisui-0.1.0\dist`；命令用 `npx gulp`（bash 无全局 gulp）。
 
 ## 构建与国际化（重要）
 
