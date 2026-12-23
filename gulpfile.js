@@ -150,6 +150,19 @@ gulp.task('stylelint', function () {
         ]
       }));
   });
+// 20261223 [7775941] min-js / min-css 扩展出 mv 变体：构建完成后把生成的 js/css 同步到部署端 his-mediway-iris 的 hisui dist 对应目录
+var mvDistRoot = 'D:/his-mediway-iris/frontend/base/scripts_lib/hisui-0.1.0/dist';
+gulp.task('min-js-mv', ['min-js'], function () {
+    return gulp.src(['dist/js/jquery.hisui.js', 'dist/js/jquery.hisui.min.js', 'dist/readme.md'], {base: 'dist'})
+    .pipe(gulp.dest(mvDistRoot))
+    .pipe(notify({message:'sync jquery.hisui.js/.min.js + readme.md -> his-mediway-iris dist success!'}));
+});
+gulp.task('min-css-mv', ['min-css'], function () {
+    return gulp.src(['dist/css/hisui*.css', 'dist/css/locale/hisui*.css', 'dist/readme.md'], {base: 'dist'})
+    .pipe(gulp.dest(mvDistRoot))
+    .pipe(notify({message:'sync dist/css hisui*.css (incl locale) + readme.md -> his-mediway-iris dist success!'}));
+});
+
 // dist -> default
 // dist目录下的js全修改成min, 不留源代码
 gulp.task('default',['min-js','min-css','zh_CN','zh_TC','bod']);

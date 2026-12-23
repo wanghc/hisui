@@ -2374,10 +2374,24 @@
     function getColumns(options) {
         if (options.columnsUrl!=null){
             var json = "";
-            $.ajax({
-                url: options.columnsUrl, async: false, dataType: 'json', success: function (rtn) {
-                    json = rtn;
-            }});
+            var retJsonCacheName = "K"+options.className+":"+options.queryName ;
+            var menuWin = null;
+            if ('function'==typeof websys_getMenuWin){
+                menuWin = ('undefined'!=typeof window.websys_getMenuWin_origin)?websys_getMenuWin_origin():websys_getMenuWin();
+            }
+            if (menuWin && menuWin.columnsSettings && menuWin.columnsSettings[retJsonCacheName]){
+                json = JSON.parse( menuWin.columnsSettings[retJsonCacheName] );
+            }
+            if (json==""){
+                $.ajax({
+                    url: options.columnsUrl, async: false, dataType: 'json', success: function (rtn) {
+                        if (menuWin) {
+                            if ('undefined'===typeof menuWin.columnsSettings) menuWin.columnsSettings = {};
+                            menuWin.columnsSettings[retJsonCacheName] = JSON.stringify( rtn ) ;
+                        }
+                        json = rtn;
+                }});
+            }
             return json;
         }
         // throw new Error("Not find $cm function. Please include scripts/websys.jquery.js or Setting configuration columns");

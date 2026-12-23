@@ -35,6 +35,9 @@ $("#btn").linkbutton("disable");
 
 # 更新日志 #
 
+## 2026-12-23
+- `datagrid` 列定义（columnsUrl）缓存：按 `CONTEXT` 同款键 `K+className+":"+queryName` 缓存到菜单窗口 [7775941]
+
 ## 2026-12-04
 - 纯净版本无数据插画替换 [7494552]
 - `dialog`内容区（空白区域）增加6px圆角，`doc/pages/dialog.php`示例弹出窗口同步 [7599615]
